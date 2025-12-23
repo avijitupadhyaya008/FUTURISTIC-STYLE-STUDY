@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes</title>
+  <style>
+    :root {
+      --gemini-bg: #131314;
+      --gemini-card: #1e1f20;
+      --gemini-purple: #9b72cb;
+      --gemini-blue: #4285f4;
+      --text-main: #e3e3e3;
+      --text-dim: #c4c7c5;
+      --primary-accent: #00f2ff;
+      --secondary-accent: #7000ff;
+      --success: #00ff9d;
+      --warning: #ffb800;
+      --danger: #ff4d4d;
+    }
+
+    body {
+      margin: 0;
+      padding: 15px;
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      background: var(--gemini-bg);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .brand {
+      font-size: 24px;
+      font-weight: bold;
+      background: linear-gradient(135deg, #4285f4, #9b72cb, #d96570);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .status-bar {
+      font-size: 11px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .save-indicator {
+      color: var(--success);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .save-indicator.visible {
+      opacity: 1;
+    }
+
+    .notepad-area {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--gemini-card);
+      border-radius: 12px;
+      border: 1px solid #3c4043;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #notepad {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 20px;
+      font-family: 'Segoe UI', Roboto, monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      resize: none;
+      outline: none;
+    }
+
+    #notepad::placeholder {
+      color: var(--text-dim);
+      opacity: 0.5;
+    }
+
+    /* Search Sidebar Styling - Full Screen */
+    .search-sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--gemini-bg);
+      visibility: hidden;
+      opacity: 0;
+      transform: scale(1.1);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .search-sidebar.active {
+      visibility: visible;
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .search-sidebar-header {
+      padding: 15px 25px;
+      border-bottom: 1px solid #3c4043;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #282a2c;
+    }
+
+    .search-sidebar-header span {
+      font-weight: bold;
+      color: var(--gemini-blue);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .close-search {
+      cursor: pointer;
+      color: var(--text-dim);
+      font-size: 28px;
+      line-height: 1;
+      padding: 5px 15px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+
+    .close-search:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .search-iframe {
+      flex: 1;
+      border: none;
+      background: white;
+    }
+
+    .search-toggle-btn {
+      background: rgba(66, 133, 244, 0.1);
+      border: 1px solid rgba(66, 133, 244, 0.3);
+      color: var(--gemini-blue);
+      padding: 5px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+      margin-left: 10px;
+    }
+
+    .search-toggle-btn:hover {
+      background: rgba(66, 133, 244, 0.2);
+      border-color: var(--gemini-blue);
+    }
+
+    .practice-toggle-btn {
+      background: rgba(155, 114, 203, 0.1);
+      border: 1px solid rgba(155, 114, 203, 0.3);
+      color: var(--gemini-purple);
+      padding: 5px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+      margin-left: 10px;
+    }
+
+    .practice-toggle-btn:hover {
+      background: rgba(155, 114, 203, 0.2);
+      border-color: var(--gemini-purple);
+    }
+
+    /* Answer Matcher Styles */
+    .matcher-container {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      gap: 15px;
+      overflow-y: auto;
+      margin-bottom: 15px;
+    }
+
+    .matcher-container.active {
+      display: flex;
+    }
+
+    .panel {
+      background: var(--gemini-card);
+      border: 1px solid #3c4043;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .panel.hidden {
+      display: none;
+    }
+
+    .input-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-bottom: 5px;
+    }
+
+    .panel input,
+    .panel textarea {
+      width: 100%;
+      background: #131314;
+      border: 1px solid #3c4043;
+      border-radius: 8px;
+      padding: 10px;
+      color: white;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, var(--gemini-blue), var(--gemini-purple));
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .display-box {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 3px solid var(--gemini-purple);
+    }
+
+    .result-box {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #3c4043;
+    }
+
+    .score-circle {
+      width: 60px;
+      height: 60px;
+    }
+
+    .circular-chart {
+      display: block;
+      max-width: 100%;
+    }
+
+    .circle-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.1);
+      stroke-width: 3.8;
+    }
+
+    .circle {
+      fill: none;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      transition: stroke-dasharray 0.5s ease-out, stroke 0.3s;
+    }
+
+    .percentage {
+      fill: #fff;
+      font-size: 0.5em;
+      text-anchor: middle;
+      font-weight: bold;
+    }
+
+    .action-bar {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .action-btn {
+      flex: 1;
+      background: #282a2c;
+      border: 1px solid #3c4043;
+      color: var(--text-dim);
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .revealed-box {
+      background: rgba(66, 133, 244, 0.1);
+      border: 1px dashed var(--gemini-blue);
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid #3c4043;
+      color: var(--text-dim);
+      padding: 5px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-right: 8px;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+    <div class="brand">Notes ✦</div>
+    <div style="display: flex; align-items: center;">
+      <button class="nav-btn" onclick="window.history.back()" title="Back">←</button>
+      <button class="nav-btn" onclick="window.history.forward()" title="Forward">→</button>
+      <div class="status-bar">
+        <span id="charCount">0 characters</span>
+        <span class="save-indicator" id="saveIndicator">✓ Saved</span>
+      </div>
+      <button class="practice-toggle-btn" onclick="togglePracticeMode()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9v-2h2v2zm0-4H9V7h2v5z" />
+        </svg>
+        Practice
+      </button>
+      <button class="search-toggle-btn" onclick="toggleSearch()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+        </svg>
+        Search
+      </button>
+    </div>
+  </div>
+
+  <div class="notepad-area">
+    <textarea id="notepad" placeholder="Start typing your notes here..."></textarea>
+  </div>
+
+  <!-- Answer Matcher UI -->
+  <div id="matcherContainer" class="matcher-container">
+    <div id="setupPanel" class="panel">
+      <div class="input-group">
+        <label>Question / Topic</label>
+        <input type="text" id="topicInput" placeholder="Enter the question or concept...">
+      </div>
+      <div class="input-group">
+        <label>Expected Answer (Goal)</label>
+        <textarea id="expectedInput" rows="3" placeholder="What is the correct answer?"></textarea>
+      </div>
+      <button class="primary-btn" onclick="startPractice()">Start Practice</button>
+    </div>
+
+    <div id="practicePanel" class="panel hidden">
+      <div class="display-box">
+        <label class="label-sm">Question</label>
+        <div id="displayQuestion" class="highlight-text"></div>
+      </div>
+      <div class="input-group">
+        <label>Your Answer</label>
+        <textarea id="userAnswerInput" rows="4" placeholder="Type your answer here..."></textarea>
+      </div>
+      <button class="primary-btn" onclick="checkAnswer()">Check Match</button>
+      <div class="action-bar">
+        <button class="action-btn" onclick="showAnswer()">Show Goal</button>
+        <button class="action-btn" onclick="resetPractice()">New Question</button>
+      </div>
+
+      <div id="resultArea" class="result-box hidden">
+        <div class="score-circle">
+          <svg viewBox="0 0 36 36" class="circular-chart">
+            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            <path id="scoreStroke" class="circle" stroke-dasharray="0, 100"
+              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            <text x="18" y="20.35" class="percentage" id="scoreText">0%</text>
+          </svg>
+        </div>
+        <div class="feedback-text">
+          <h3 id="verdictTitle">Verdict</h3>
+          <p id="verdictMsg">Feedback goes here.</p>
+        </div>
+      </div>
+
+      <div id="revealedBox" class="revealed-box hidden">
+        <label class="label-sm">Expected Answer:</label>
+        <div id="correctAnswerText"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Notepad functionality
+    const notepad = document.getElementById('notepad');
+    const charCount = document.getElementById('charCount');
+    const saveIndicator = document.getElementById('saveIndicator');
+    let saveTimeout;
+
+    // Load saved notes
+    const savedNotes = localStorage.getItem('notepad_content');
+    if (savedNotes) {
+      notepad.value = savedNotes;
+      updateCharCount();
+    }
+
+    // --- Custom Undo/Redo Manager ---
+    const historyStack = [];
+    let historyIndex = -1;
+    const MAX_HISTORY = 50;
+    let isUndoRedoAction = false;
+
+    // init history
+    if (notepad.value) {
+      saveToHistory(notepad.value);
+    }
+
+    function saveToHistory(val) {
+      // If we are not at the end of the stack, discard future (redo) states
+      if (historyIndex < historyStack.length - 1) {
+        historyStack.splice(historyIndex + 1);
+      }
+      historyStack.push(val);
+      if (historyStack.length > MAX_HISTORY) {
+        historyStack.shift();
+      } else {
+        historyIndex++;
+      }
+    }
+
+    notepad.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+        e.preventDefault(); // Stop browser undo
+        if (historyIndex > 0) {
+          isUndoRedoAction = true;
+          historyIndex--;
+          notepad.value = historyStack[historyIndex];
+          updateCharCount();
+          // Trigger save immediately to sync with storage
+          localStorage.setItem('notepad_content', notepad.value);
+          showSaveIndicator();
+          isUndoRedoAction = false;
+        }
+      }
+    });
+
+    notepad.addEventListener('input', (e) => {
+      // Only save to history if it's a user action (not our programmatic undo/redo)
+      if (!isUndoRedoAction) {
+        saveToHistory(notepad.value);
+      }
+
+      updateCharCount();
+
+      // Debounced save for local storage
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(() => {
+        localStorage.setItem('notepad_content', notepad.value);
+        showSaveIndicator();
+      }, 500);
+    });
+
+    // Auto-sync functionality: Check for external updates (e.g. from Project 1 Error Log)
+    function checkForUpdates() {
+      const storedContent = localStorage.getItem('notepad_content') || '';
+      // Only update if content is different.
+      // 1. If we are not focused, safe to update.
+      // 2. If content grew significantly (append), force update.
+      if (storedContent !== notepad.value) {
+        if (document.activeElement !== notepad || storedContent.length > notepad.value.length + 20) {
+          const savedCursor = notepad.selectionStart;
+          notepad.value = storedContent;
+          saveToHistory(storedContent); // Push external update to history so it can be Undone
+          updateCharCount();
+          if (document.activeElement === notepad) {
+            notepad.setSelectionRange(savedCursor, savedCursor);
+          }
+        }
+      }
+    }
+
+    // Listen for storage events (works across tabs/iframes in some browsers)
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'notepad_content') {
+        checkForUpdates();
+      }
+    });
+
+    // Poll every 1 second to ensure sync even if storage event misses
+    setInterval(checkForUpdates, 1000);
+
+    function updateCharCount() {
+      const count = notepad.value.length;
+      charCount.textContent = `${count} character${count !== 1 ? 's' : ''}`;
+    }
+
+    function showSaveIndicator() {
+      saveIndicator.classList.add('visible');
+      setTimeout(() => {
+        saveIndicator.classList.remove('visible');
+      }, 2000);
+    }
+
+    /* Answer Matcher Logic */
+    let currentQuestion = '';
+    let currentExpected = '';
+
+    window.togglePracticeMode = () => {
+      const notepadArea = document.querySelector('.notepad-area');
+      const matcherContainer = document.getElementById('matcherContainer');
+
+      if (matcherContainer.classList.contains('active')) {
+        matcherContainer.classList.remove('active');
+        notepadArea.style.display = 'flex';
+      } else {
+        matcherContainer.classList.add('active');
+        notepadArea.style.display = 'none';
+      }
+    };
+
+    window.startPractice = () => {
+      const topic = document.getElementById('topicInput').value.trim();
+      const expected = document.getElementById('expectedInput').value.trim();
+      if (!topic || !expected) {
+        alert("Please fill in both the Question and the Expected Answer.");
+        return;
+      }
+      currentQuestion = topic;
+      currentExpected = expected;
+      document.getElementById('displayQuestion').textContent = topic;
+      document.getElementById('setupPanel').classList.add('hidden');
+      document.getElementById('practicePanel').classList.remove('hidden');
+    };
+
+    window.resetPractice = () => {
+      document.getElementById('topicInput').value = '';
+      document.getElementById('expectedInput').value = '';
+      document.getElementById('userAnswerInput').value = '';
+      document.getElementById('setupPanel').classList.remove('hidden');
+      document.getElementById('practicePanel').classList.add('hidden');
+      document.getElementById('resultArea').classList.add('hidden');
+      document.getElementById('revealedBox').classList.add('hidden');
+    };
+
+    window.checkAnswer = () => {
+      const userAnswer = document.getElementById('userAnswerInput').value.trim();
+      if (!userAnswer) return;
+      const similarity = calculateSimilarity(currentExpected, userAnswer);
+      const percentage = Math.round(similarity * 100);
+      showResult(percentage);
+    };
+
+    function showResult(percentage) {
+      const resultArea = document.getElementById('resultArea');
+      const scoreStroke = document.getElementById('scoreStroke');
+      const scoreText = document.getElementById('scoreText');
+      const verdictTitle = document.getElementById('verdictTitle');
+      const verdictMsg = document.getElementById('verdictMsg');
+      resultArea.classList.remove('hidden');
+      scoreStroke.setAttribute('stroke-dasharray', `${percentage}, 100`);
+      scoreText.textContent = `${percentage}%`;
+      let color = '#ff4d4d';
+      let title = 'Needs Improvement';
+      let msg = 'Your answer seems quite different from the expected one.';
+      if (percentage >= 85) {
+        color = '#00ff9d';
+        title = 'Excellent Match!';
+        msg = 'Your answer captures the meaning perfectly.';
+      } else if (percentage >= 50) {
+        color = '#ffb800';
+        title = 'Good Effort';
+        msg = 'You are on the right track, but missing some key details.';
+      }
+      scoreStroke.style.stroke = color;
+      verdictTitle.textContent = title;
+      verdictTitle.style.color = color;
+      verdictMsg.textContent = msg;
+    }
+
+    window.showAnswer = () => {
+      const revealedBox = document.getElementById('revealedBox');
+      const correctAnswerText = document.getElementById('correctAnswerText');
+      if (revealedBox.classList.contains('hidden')) {
+        correctAnswerText.textContent = currentExpected;
+        revealedBox.classList.remove('hidden');
+      } else {
+        revealedBox.classList.add('hidden');
+      }
+    };
+
+    function calculateSimilarity(s1, s2) {
+      const str1 = normalize(s1);
+      const str2 = normalize(s2);
+      if (str1 === str2) return 1.0;
+      if (str1.length < 2 || str2.length < 2) return 0;
+      const bigrams1 = getBigrams(str1);
+      const bigrams2 = getBigrams(str2);
+      let intersection = 0;
+      for (let i = 0; i < bigrams1.length; i++) {
+        for (let j = 0; j < bigrams2.length; j++) {
+          if (bigrams1[i] === bigrams2[j]) {
+            intersection++;
+            bigrams2.splice(j, 1);
+            break;
+          }
+        }
+      }
+      return (2.0 * intersection) / (bigrams1.length + bigrams2.length + intersection);
+    }
+
+    function normalize(text) {
+      return text.toLowerCase().replace(/[^\w\s]/gi, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function getBigrams(string) {
+      const bigrams = [];
+      for (let i = 0; i < string.length - 1; i++) {
+        bigrams.push(string.substring(i, i + 2));
+      }
+      return bigrams;
+    }
+
+    window.toggleSearch = () => {
+      const sidebar = document.getElementById('searchSidebar');
+      const iframe = document.getElementById('searchIframe');
+      sidebar.classList.toggle('active');
+      if (sidebar.classList.contains('active') && iframe.src === 'about:blank') {
+        iframe.src = "https://www.google.com/search?q=h&igu=1";
+      }
+    };
+  </script>
+
+  <div id="searchSidebar" class="search-sidebar">
+    <div class="search-sidebar-header">
+      <span>Google Search</span>
+      <div class="close-search" onclick="toggleSearch()">×</div>
+    </div>
+    <iframe id="searchIframe" class="search-iframe" src="about:blank"></iframe>
+  </div>
+</body>
+
+</html>

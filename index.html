@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avijit Education playground</title>
+    <style>
+        :root {
+            --gemini-blue: #4285f4;
+            --gemini-purple: #9b72cb;
+            --gemini-bg: #131314;
+            --gemini-card: #1e1f20;
+            --gemini-border: #3c4043;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--gemini-bg);
+            color: #e3e3e3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            background: linear-gradient(to right, #ff3366, #ff6b6b, #4ecdc4, #45b7d1, #a06ee1, #ff3366);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            font-size: 4rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            animation: shine 4s linear infinite;
+            filter: drop-shadow(0 0 15px rgba(255, 105, 180, 0.6));
+        }
+
+        @keyframes shine {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        .subtitle {
+            color: #c4c7c5;
+            font-size: 1.1rem;
+        }
+
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 30px;
+            width: 100%;
+            max-width: 1600px;
+        }
+
+        .portal-item {
+            background: var(--gemini-card);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            border: 1px solid var(--gemini-border);
+            height: 750px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s;
+        }
+
+        .portal-item:hover {
+            transform: translateY(-8px);
+            border-color: var(--gemini-purple);
+        }
+
+        .portal-header {
+            padding: 15px 25px;
+            background: #282a2c;
+            border-bottom: 1px solid var(--gemini-border);
+            font-weight: 600;
+            color: #e3e3e3;
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            background: rgba(52, 168, 83, 0.1);
+            color: #34a853;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #34a853;
+            border-radius: 50%;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: white;
+            /* Fallback */
+        }
+
+        .footer {
+            margin-top: 50px;
+            color: #5f6368;
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .global-settings {
+            padding: 10px 20px;
+            background: #282a2c;
+            border: 1px solid var(--gemini-border);
+            color: #e3e3e3;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .global-settings:hover {
+            background: #3c4043;
+        }
+
+        /* Modal Styling */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            padding: 40px;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 25px;
+            background: linear-gradient(90deg, #4285f4, #9b72cb);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #4285f4;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .btn-test {
+            background: rgba(66, 133, 244, 0.1);
+            border: 1px solid #4285f4;
+            color: #4285f4;
+        }
+
+        .btn-save {
+            background: linear-gradient(90deg, #4285f4, #9b72cb);
+            border: none;
+            color: white;
+            flex-grow: 1;
+        }
+
+        .status-msg {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            min-height: 20px;
+        }
+
+        .colorful-promo {
+            margin-top: 25px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+            background-size: 400%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: rainbow 5s linear infinite;
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.4));
+        }
+
+        @keyframes rainbow {
+            0% {
+                background-position: 0%;
+            }
+
+            100% {
+                background-position: 400%;
+            }
+        }
+
+        .colorful-promo a {
+            color: inherit;
+            text-decoration: none;
+            border-bottom: 3px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.3s;
+        }
+
+        .colorful-promo a:hover {
+            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.8));
+            border-bottom-color: #fff;
+            transform: scale(1.1);
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hub-container">
+        <header>
+            <h1>Avijit Education playground</h1>
+            <p>Your centralized dashboard for multi-instance AI interactions</p>
+            <p class="colorful-promo">
+                ⌨️ Want to increase typing practice? <a
+                    href="https://avijitupadhyaya008.github.io/avijit_upadhyaya_secrets_best_typing_practice-game/"
+                    target="_blank">Click on this link</a>
+            </p>
+            <p class="colorful-promo">
+                🐘 Want to improve word spelling practice? <a
+                    href="https://avijitupadhyaya008.github.io/Word-Spelling-Practice/" target="_blank">Click on this
+                    link</a>
+            </p>
+        </header>
+    </div>
+
+    <div class="portal-grid">
+        <div class="portal-item">
+            <div class="portal-header">
+                <span>Google</span>
+                <span class="status-badge"><span class="status-dot"></span>Active</span>
+            </div>
+            <iframe id="frame1" src="project 1/index.html"></iframe>
+        </div>
+        <div class="portal-item">
+            <div class="portal-header">
+                <span>Code Expert</span>
+                <span class="status-badge"><span class="status-dot"></span>Active</span>
+            </div>
+            <iframe id="frame2" src="project 2/index.html"></iframe>
+        </div>
+        <div class="portal-item">
+            <div class="portal-header">
+                <span>Creative Writer</span>
+                <span class="status-badge"><span class="status-dot"></span>Active</span>
+            </div>
+            <iframe id="frame3" src="project 3/index.html"></iframe>
+        </div>
+        <div class="portal-item">
+            <div class="portal-header">
+                <span>Data Analyst</span>
+                <span class="status-badge"><span class="status-dot"></span>Active</span>
+            </div>
+            <iframe id="frame4" src="project 4/index.html"></iframe>
+        </div>
+        <div class="portal-item">
+            <div class="portal-header">
+                <span>Google Search</span>
+                <span class="status-badge"><span class="status-dot"></span>Active</span>
+            </div>
+            <iframe id="frame5" src="project 5/index.html"></iframe>
+        </div>
+        <div class="portal-item google-box">
+            <div class="portal-header">
+                <span>Google Search</span>
+                <span class="status-badge"><span class="status-dot"></span>Active</span>
+            </div>
+            <iframe id="frame6" src="project 6/index.html"></iframe>
+        </div>
+    </div>
+
+    <style>
+        /* Special override for the Google box dimensions as requested */
+        .portal-item.google-box {
+            width: 448.8px;
+            height: 750px;
+            flex-grow: 0;
+            flex-shrink: 0;
+        }
+    </style>
+
+    <!-- Settings Modal -->
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>⚙️ API & Model Settings</h2>
+            <div class="form-group">
+                <label>Google AI API Key</label>
+                <input type="password" id="globalApiKey" placeholder="Paste your key here...">
+            </div>
+            <div class="form-group">
+                <label>Select AI Model</label>
+                <select id="globalModelName">
+                    <option value="gemini-pro">Gemini Pro (Most Stable)</option>
+                    <option value="gemini-1.5-flash">Gemini 1.5 Flash (Fastest)</option>
+                    <option value="gemini-1.5-pro">Gemini 1.5 Pro (Most Powerful)</option>
+                    <option value="gemini-2.0-flash-exp">Gemini 2.0 Flash (Experimental)</option>
+                </select>
+            </div>
+            <div id="statusMsg" class="status-msg"></div>
+            <div class="modal-actions">
+                <button class="btn btn-test" onclick="testConnection()">Test Connection</button>
+                <button class="btn btn-test" id="repairBtn" onclick="autoRepairConnection()">✨ Auto-Repair</button>
+                <button class="btn btn-save" onclick="saveGlobalSettings()">Save & Sync All</button>
+                <button class="btn btn-test" style="border-color: #555; color: #aaa;"
+                    onclick="hideSettings()">Close</button>
+            </div>
+            <div style="margin-top: 15px; font-size: 0.75rem; color: #666; text-align: left;">
+                <p><b>Tips:</b> Use 'Auto-Repair' if you see 404 errors. It tries all models (Pro, Flash, Pro 1.5)
+                    automatically.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <button class="btn" onclick="showSettings()">⚙️ Global API Settings</button>
+        <p>A premium Gemini AI implementation &copy; 2024</p>
+    </footer>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "@google/generative-ai": "https://esm.run/@google/generative-ai"
+        }
+    }
+    </script>
+    <script type="module">
+        import { GoogleGenerativeAI } from "@google/generative-ai";
+
+        window.showSettings = () => {
+            document.getElementById('settingsModal').style.display = 'flex';
+            document.getElementById('globalApiKey').value = localStorage.getItem("gemini_api_key") || "";
+            document.getElementById('globalModelName').value = localStorage.getItem("gemini_model_name") || "gemini-pro";
+            document.getElementById('statusMsg').innerText = "";
+        };
+
+        window.hideSettings = () => {
+            document.getElementById('settingsModal').style.display = 'none';
+        };
+
+        window.testConnection = async () => {
+            const key = document.getElementById('globalApiKey').value.trim();
+            const modelName = document.getElementById('globalModelName').value;
+            return await runDiagnostic(key, modelName);
+        };
+
+        async function runDiagnostic(key, modelName) {
+            const status = document.getElementById('statusMsg');
+            if (!key) {
+                status.innerText = "❌ Please enter an API key first.";
+                status.style.color = "#ff4d4d";
+                return false;
+            }
+
+            status.innerText = `⏳ Testing ${modelName}...`;
+            status.style.color = "#4285f4";
+
+            try {
+                const genAI = new GoogleGenerativeAI(key);
+                const model = genAI.getGenerativeModel({ model: modelName });
+                const result = await model.generateContent("OK");
+                const response = await result.response;
+                if (response.text()) {
+                    status.innerText = `✅ Success! ${modelName} is working.`;
+                    status.style.color = "#4ade80";
+                    return true;
+                }
+            } catch (error) {
+                status.innerText = `❌ ${modelName} failed: ${error.message}`;
+                status.style.color = "#ff4d4d";
+                return false;
+            }
+        }
+
+        window.autoRepairConnection = async () => {
+            const key = document.getElementById('globalApiKey').value.trim();
+            const status = document.getElementById('statusMsg');
+            const modelSelect = document.getElementById('globalModelName');
+            const models = ["gemini-pro", "gemini-1.5-flash", "gemini-1.5-pro", "gemini-2.0-flash-exp"];
+
+            if (!key) {
+                status.innerText = "❌ Enter your API key before repairing.";
+                status.style.color = "#ff4d4d";
+                return;
+            }
+
+            document.getElementById('repairBtn').disabled = true;
+            status.innerText = "🚀 Starting Auto-Repair Diagnostic...";
+
+            for (const m of models) {
+                const success = await runDiagnostic(key, m);
+                if (success) {
+                    modelSelect.value = m;
+                    status.innerText = `🎉 FIXED! Found working model: ${m}. Save now to sync.`;
+                    status.style.color = "#4ade80";
+                    document.getElementById('repairBtn').disabled = false;
+                    return;
+                }
+                await new Promise(r => setTimeout(r, 500)); // Short pause between tests
+            }
+
+            status.innerText = "❌ All models failed. Please check your API key permissions and region.";
+            status.style.color = "#ff4d4d";
+            document.getElementById('repairBtn').disabled = false;
+        };
+
+        window.saveGlobalSettings = () => {
+            const key = document.getElementById('globalApiKey').value.trim();
+            const model = document.getElementById('globalModelName').value;
+
+            if (!key) {
+                alert("Please enter an API Key.");
+                return;
+            }
+
+            // Save to local storage
+            localStorage.setItem("gemini_api_key", key);
+            localStorage.setItem("gemini_model_name", model);
+
+            // Broadcast to all iframes
+            const iframes = document.querySelectorAll('iframe');
+            iframes.forEach(frame => {
+                frame.contentWindow.postMessage({
+                    type: 'SET_API_KEY',
+                    key: key,
+                    model: model
+                }, '*');
+            });
+
+            alert("Settings saved and synced to all project windows!");
+            hideSettings();
+        };
+
+        // Initialize from local storage if exists
+        window.addEventListener('load', () => {
+            const storedKey = localStorage.getItem("gemini_api_key");
+            const storedModel = localStorage.getItem("gemini_model_name");
+            if (storedKey && storedModel) {
+                // We don't broadcast on load to avoid overwriting user session keys iframes might have,
+                // but usually it's fine.
+            }
+        });
+    </script>
+</body>
+
+</html>

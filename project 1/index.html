@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google</title>
+  <style>
+    body,
+    html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: #131314;
+    }
+
+    iframe {
+      border: none;
+      width: 100%;
+      height: 100%;
+      background: white;
+    }
+
+    .nav-btn {
+      position: absolute;
+      top: 10px;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e3e3e3;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: background 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(0, 0, 0, 0.8);
+    }
+
+    .log-btn {
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      z-index: 1000;
+      background: rgba(255, 77, 77, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.2s;
+    }
+
+    .log-btn:hover {
+      background: #ff3333;
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: #1e1f20;
+      border: 1px solid #3c4043;
+      border-radius: 12px;
+      padding: 30px;
+      width: 90%;
+      max-width: 500px;
+      color: #e3e3e3;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal h2 {
+      margin-top: 0;
+      color: #ff4d4d;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .input-group {
+      margin-bottom: 15px;
+      position: relative;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      color: #c4c7c5;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      background: #131314;
+      border: 1px solid #3c4043;
+      border-radius: 8px;
+      padding: 10px;
+      color: white;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #ff4d4d;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    .paste-btn {
+      background: transparent;
+      border: none;
+      color: #4285f4;
+      cursor: pointer;
+      font-size: 0.8rem;
+      padding: 0;
+    }
+
+    .paste-btn:hover {
+      text-decoration: underline;
+    }
+
+    .save-btn {
+      width: 100%;
+      padding: 12px;
+      background: #ff4d4d;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .save-btn:hover {
+      background: #ff3333;
+    }
+
+    .close-modal {
+      cursor: pointer;
+      font-size: 24px;
+    }
+  </style>
+</head>
+
+<body>
+  <button class="nav-btn" style="left: 10px;" onclick="window.history.back()" title="Back">←</button>
+  <button class="nav-btn" style="left: 50px;" onclick="window.history.forward()" title="Forward">→</button>
+
+  <button class="log-btn" onclick="openModal()" title="Shortcut: Alt + E">
+    <span>⚠️ Log Error</span>
+  </button>
+
+  <iframe src="https://www.google.com/webhp?igu=1"></iframe>
+
+  <!-- Error Logging Modal -->
+  <div id="errorModal" class="modal">
+    <div class="modal-content">
+      <h2>
+        Log New Error
+        <span class="close-modal" onclick="closeModal()">×</span>
+      </h2>
+
+      <div class="input-group">
+        <label>
+          Error Message / Problem
+          <button class="paste-btn" onclick="pasteFromClipboard('errMsg')">📋 Paste</button>
+        </label>
+        <input type="text" id="errMsg" placeholder="What went wrong? (Focus & paste)" autofocus>
+      </div>
+
+      <div class="input-group">
+        <label>Reason (Why it happened)</label>
+        <textarea id="errReason" rows="2" placeholder="Explanation..."></textarea>
+      </div>
+
+      <div class="input-group">
+        <label>Correct Answer / Solution</label>
+        <textarea id="errSolution" rows="3" placeholder="How to fix it..."></textarea>
+      </div>
+
+      <button class="save-btn" onclick="saveError()">
+        <span>Save Log</span>
+        <span style="font-size: 0.8em; opacity: 0.8;">(Ctrl + Enter)</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Shortcuts
+    document.addEventListener('keydown', (e) => {
+      // Alt + E to open modal
+      if (e.altKey && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        openModal();
+      }
+      // Esc to close
+      if (e.key === 'Escape' && document.getElementById('errorModal').classList.contains('active')) {
+        closeModal();
+      }
+      // Ctrl + Enter to save
+      if (e.ctrlKey && e.key === 'Enter' && document.getElementById('errorModal').classList.contains('active')) {
+        saveError();
+      }
+    });
+
+    async function pasteFromClipboard(targetId) {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById(targetId).value = text;
+      } catch (err) {
+        alert('Failed to read clipboard. Please paste manually (Ctrl+V).');
+      }
+    }
+
+    function openModal() {
+      document.getElementById('errorModal').classList.add('active');
+      setTimeout(() => document.getElementById('errMsg').focus(), 100);
+    }
+
+    function closeModal() {
+      document.getElementById('errorModal').classList.remove('active');
+    }
+
+    function saveError() {
+      const msg = document.getElementById('errMsg').value.trim();
+      const reason = document.getElementById('errReason').value.trim();
+      const solution = document.getElementById('errSolution').value.trim();
+
+      if (!msg) {
+        alert("Please enter at least an error message.");
+        return;
+      }
+
+      const timestamp = new Date().toLocaleString();
+
+      // 1. Save to Project 2 (Error Database)
+      const errorObj = {
+        id: Date.now().toString(),
+        timestamp: new Date().toISOString(),
+        errorMessage: msg,
+        notes: `Reason: ${reason}`,
+        codeSnippet: solution, // Storing solution in codeSnippet field for Project 2 display
+        language: 'Google Search'
+      };
+
+      const existingErrors = JSON.parse(localStorage.getItem('compile_errors') || '[]');
+      existingErrors.unshift(errorObj);
+      localStorage.setItem('compile_errors', JSON.stringify(existingErrors));
+
+      // 2. Save to Project 3 (Notes)
+      let currentNotes = localStorage.getItem('notepad_content') || '';
+      const newEntry = `\n\n[ERROR LOG - ${timestamp}]\nProblem: ${msg}\nReason: ${reason}\nSolution: ${solution}\n-----------------------------------`;
+
+      localStorage.setItem('notepad_content', currentNotes + newEntry);
+
+      alert("Error logged to Database (Proj 2) and Notes (Proj 3)!");
+      closeModal();
+
+      // Clear fields
+      document.getElementById('errMsg').value = '';
+      document.getElementById('errReason').value = '';
+      document.getElementById('errSolution').value = '';
+    }
+  </script>
+</body>
+
+</html>
